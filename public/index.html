@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090909">
+  <title>xLW STORE | Recargas Free Fire</title>
+  <style>
+    :root{--bg:#080808;--panel:#121212;--line:#292929;--white:#f5f5f5;--muted:#a4a4a4;--accent:#d7d7d7}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#303030 0,#111 32%,#080808 68%);color:var(--white);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+    .wrap{max-width:980px;margin:auto;padding:22px 16px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding:8px 0 18px}
+    .brand{font-weight:900;letter-spacing:.16em;font-size:clamp(24px,5vw,38px)}.brand span{color:#999}.tag{font-size:11px;letter-spacing:.18em;color:#aaa}
+    .hero{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:center;padding:42px 0 30px}.hero h1{font-size:clamp(30px,6vw,52px);line-height:1.02;margin:8px 0 14px}.hero p{color:var(--muted);max-width:520px}
+    .portrait{min-height:220px;border:1px solid #383838;border-radius:22px;background:linear-gradient(145deg,#242424,#080808);display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;overflow:hidden}
+    .portrait .mark{font-size:72px;font-weight:950;letter-spacing:-.1em;color:#ddd;text-shadow:0 10px 40px #777}.portrait small{display:block;color:#999;letter-spacing:.2em}
+    .section-title{font-size:20px;margin:28px 0 14px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .pack{border:1px solid var(--line);border-radius:16px;background:linear-gradient(160deg,#171717,#0d0d0d);padding:17px;text-align:left;color:var(--white);cursor:pointer;transition:.15s}
+    .pack:hover,.pack.selected{border-color:#eee;transform:translateY(-2px)}.diamonds{font-size:22px;font-weight:850}.pack small{color:var(--muted)}.price{font-size:20px;font-weight:800;margin-top:10px}
+    .panel{margin-top:22px;border:1px solid var(--line);background:#101010;border-radius:18px;padding:20px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    label{display:block;font-size:13px;color:#c8c8c8;margin-bottom:7px}input,select{width:100%;background:#080808;color:white;border:1px solid #3a3a3a;border-radius:10px;padding:13px;font-size:16px}
+    .hint{font-size:12px;color:#999;margin:7px 0 0}.methods{display:flex;flex-wrap:wrap;gap:9px}.method{background:#181818;border:1px solid #3a3a3a;color:white;padding:10px 14px;border-radius:999px;cursor:pointer}.method.active{border-color:white;background:#292929}
+    .summary{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}.summary:last-child{border:0}.total{font-size:24px;font-weight:900}
+    .btn{width:100%;border:0;border-radius:12px;background:#f1f1f1;color:#080808;font-weight:900;padding:15px;font-size:15px;cursor:pointer;margin-top:16px}.btn:disabled{opacity:.4;cursor:not-allowed}
+    .notice{background:#191919;border:1px solid #383838;padding:13px;border-radius:12px;color:#bbb;font-size:13px;margin-top:14px}
+    .paybox{display:none;margin-top:14px;padding:15px;border:1px solid #444;border-radius:12px;background:#080808}.paybox.show{display:block}.copy{float:right;background:#292929;color:white;border:1px solid #555;border-radius:7px;padding:5px 9px;cursor:pointer}
+    .order{white-space:pre-wrap;background:#151515;border-radius:10px;padding:12px;font-size:13px;color:#ddd;margin-top:12px}
+    footer{color:#777;text-align:center;font-size:12px;margin-top:36px}
+    @media(max-width:700px){.hero{grid-template-columns:1fr}.portrait{min-height:150px}.grid{grid-template-columns:repeat(2,1fr)}.fields{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div><div class="brand">xLW <span>STORE</span></div><div class="tag">RECARGAS FREE FIRE</div></div>
+    <div class="tag">PEDIDOS MANUALES</div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <div class="tag">TU TIENDA DE DIAMANTES</div>
+      <h1>Recarga fácil.<br><span style="color:#aaa">Juega a tu manera.</span></h1>
+      <p>Selecciona tu paquete, escribe tu ID y elige cómo pagar. Revisaremos el pago antes de procesar la recarga.</p>
+    </div>
+    <div class="portrait" aria-label="Espacio para el personaje recortado en blanco y negro">
+      <div><div class="mark">xLW</div><small>STORE</small></div>
+    </div>
+  </section>
+
+  <h2 class="section-title">1. Elige tus diamantes</h2>
+  <div class="grid" id="catalog"></div>
+
+  <section class="panel">
+    <h2 class="section-title" style="margin-top:0">2. Datos del jugador</h2>
+    <div class="fields">
+      <div><label for="uid">ID de Free Fire (UID)</label><input id="uid" inputmode="numeric" placeholder="Escribe tu ID"></div>
+      <div><label for="region">Región</label><select id="region"><option value="LATAM Norte">LATAM Norte</option><option value="Otra / No sé">Otra / No sé</option></select></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <button type="button" class="method" id="lookup">Consultar apodo</button>
+      <span id="playerStatus" class="hint" aria-live="polite">Escribe tu UID y consulta el perfil.</span>
+    </div>
+    <div id="playerCard" class="notice" hidden></div>
+    <p class="hint">El apodo se consulta desde una función privada. Confirma que el perfil sea correcto antes de pagar.</p>
+
+    <h2 class="section-title">3. Método de pago</h2>
+    <div class="methods">
+      <button class="method active" data-method="Nequi">Nequi</button>
+      <button class="method" data-method="PayPal">PayPal</button>
+      <button class="method" data-method="Binance Pay">Binance Pay</button>
+    </div>
+    <div class="paybox show" id="paybox"></div>
+
+    <div class="summary"><span>Paquete</span><strong id="chosen">110 diamantes</strong></div>
+    <div class="summary"><span>Total</span><strong class="total" id="total">$2.900 COP</strong></div>
+    <button class="btn" id="create">Preparar pedido</button>
+    <div class="notice">Este prototipo no procesa pagos ni confirma transferencias. Después de pagar, el administrador debe verificar el movimiento directamente en su cuenta antes de recargar.</div>
+    <div id="result" class="order" hidden></div>
+  </section>
+
+  <footer>© xLW STORE · Free Fire es una marca de sus respectivos propietarios. Esta tienda es independiente.</footer>
+</div>
+<script>
+const packages = [
+  {diamonds:110, price:2900},
+  {diamonds:341, price:8900},
+  {diamonds:572, price:14500},
+  {diamonds:1166, price:26900},
+  {diamonds:2398, price:53500},
+  {diamonds:6160, price:133500}
+];
+const payments = {
+  "Nequi": ["3148548582", "Samuel Martínez"],
+  "PayPal": ["andresdavidmartinez190@gmail.com", "Cuenta PayPal"],
+  "Binance Pay": ["evertupapa2015@gmail.com", "Cuenta Binance"]
+};
+let selected = packages[0], method = "Nequi";
+const money = n => "$" + n.toLocaleString("es-CO") + " COP";
+const catalog = document.getElementById("catalog");
+function renderCatalog(){
+  catalog.innerHTML = "";
+  packages.forEach(p => {
+    const b = document.createElement("button");
+    b.className = "pack" + (p===selected ? " selected" : "");
+    b.innerHTML = `<div class="diamonds">💎 ${p.diamonds.toLocaleString("es-CO")}</div><small>Diamantes</small><div class="price">${money(p.price)}</div>`;
+    b.onclick = () => { selected=p; renderCatalog(); updateSummary(); };
+    catalog.appendChild(b);
+  });
+}
+function updateSummary(){
+  document.getElementById("chosen").textContent = selected.diamonds.toLocaleString("es-CO")+" diamantes";
+  document.getElementById("total").textContent = money(selected.price);
+}
+function renderPayment(){
+  const [account, holder] = payments[method];
+  document.getElementById("paybox").innerHTML =
+    `<strong>${method}</strong><button class="copy" id="copy">Copiar</button><div style="font-size:18px;margin-top:12px;word-break:break-word">${account}</div><div class="hint">${holder}</div>`;
+  document.getElementById("copy").onclick = async () => {
+    try { await navigator.clipboard.writeText(account); document.getElementById("copy").textContent="Copiado"; }
+    catch(e) { document.getElementById("copy").textContent="Copia manualmente"; }
+  };
+}
+document.getElementById("lookup").onclick = async () => {
+  const uid = document.getElementById("uid").value.trim();
+  const status = document.getElementById("playerStatus");
+  const card = document.getElementById("playerCard");
+  card.hidden = true;
+  if(!/^\d{5,15}$/.test(uid)){ status.textContent = "UID inválido: usa entre 5 y 15 números."; return; }
+  status.textContent = "Consultando jugador…";
+  try {
+    const response = await fetch(`/.netlify/functions/player?uid=${encodeURIComponent(uid)}`);
+    const data = await response.json();
+    if(!response.ok) throw new Error(data.error || "No se pudo consultar.");
+    card.hidden = false;
+    card.textContent = `Jugador: ${data.nickname} · Nivel: ${data.level ?? "No disponible"} · Región: ${data.region}`;
+    status.textContent = "Comprueba que este sea tu perfil.";
+  } catch(err) {
+    status.textContent = err.message;
+  }
+};
+document.querySelectorAll(".method").forEach(b => b.onclick = () => {
+  method=b.dataset.method;
+  document.querySelectorAll(".method").forEach(x=>x.classList.toggle("active",x===b));
+  renderPayment();
+});
+document.getElementById("create").onclick = () => {
+  const uid = document.getElementById("uid").value.trim();
+  const region = document.getElementById("region").value;
+  const result = document.getElementById("result");
+  if(!/^[0-9]{5,20}$/.test(uid)){ alert("Escribe un UID numérico válido."); return; }
+  const [account, holder] = payments[method];
+  const text = `PEDIDO xLW STORE\nUID: ${uid}\nRegión: ${region}\nPaquete: ${selected.diamonds} diamantes\nTotal: ${money(selected.price)}\nPago elegido: ${method}\nCuenta de pago: ${account} (${holder})\nEstado: PENDIENTE DE VERIFICACIÓN MANUAL`;
+  result.hidden=false;
+  result.textContent=text;
+  const copy=document.createElement("button");
+  copy.className="btn"; copy.textContent="Copiar resumen del pedido";
+  copy.onclick=async()=>{try{await navigator.clipboard.writeText(text);copy.textContent="Resumen copiado";}catch(e){alert(text)}};
+  result.appendChild(document.createElement("br")); result.appendChild(copy);
+};
+renderCatalog(); updateSummary(); renderPayment();
+</script>
+</body>
+  </html>
