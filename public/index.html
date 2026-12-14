@@ -24,6 +24,12 @@
     .notice{background:#191919;border:1px solid #383838;padding:13px;border-radius:12px;color:#bbb;font-size:13px;margin-top:14px}
     .paybox{display:none;margin-top:14px;padding:15px;border:1px solid #444;border-radius:12px;background:#080808}.paybox.show{display:block}.copy{float:right;background:#292929;color:white;border:1px solid #555;border-radius:7px;padding:5px 9px;cursor:pointer}
     .order{white-space:pre-wrap;background:#151515;border-radius:10px;padding:12px;font-size:13px;color:#ddd;margin-top:12px}
+    .verify-row{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:12px}
+    .verify-btn{border:1px solid #777;background:#292929;color:#fff;border-radius:10px;padding:0 18px;font-weight:800;cursor:pointer}
+    .verify-btn:disabled{opacity:.5;cursor:wait}
+    .verify-result{display:none;margin-top:12px;padding:13px;border:1px solid #444;border-radius:12px;background:#080808}
+    .verify-result.show{display:block}.verify-result.ok{border-color:#39875a}.verify-result.error{border-color:#a64c4c}
+    .nickname{font-size:19px;font-weight:900;margin-top:3px}
     footer{color:#777;text-align:center;font-size:12px;margin-top:36px}
     @media(max-width:700px){.hero{grid-template-columns:1fr}.portrait{min-height:150px}.grid{grid-template-columns:repeat(2,1fr)}.fields{grid-template-columns:1fr}}
   </style>
@@ -52,15 +58,14 @@
   <section class="panel">
     <h2 class="section-title" style="margin-top:0">2. Datos del jugador</h2>
     <div class="fields">
-      <div><label for="uid">ID de Free Fire (UID)</label><input id="uid" inputmode="numeric" placeholder="Escribe tu ID"></div>
+      <div><label for="uid">ID de Free Fire (UID)</label><input id="uid" inputmode="numeric" autocomplete="off" placeholder="Escribe tu ID"></div>
       <div><label for="region">Región</label><select id="region"><option value="LATAM Norte">LATAM Norte</option><option value="Otra / No sé">Otra / No sé</option></select></div>
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-      <button type="button" class="method" id="lookup">Consultar apodo</button>
-      <span id="playerStatus" class="hint" aria-live="polite">Escribe tu UID y consulta el perfil.</span>
+    <div class="verify-row">
+      <span class="hint" style="align-self:center">Consulta el apodo para confirmar que el UID sea correcto.</span>
+      <button class="verify-btn" id="verify" type="button">Consultar cuenta</button>
     </div>
-    <div id="playerCard" class="notice" hidden></div>
-    <p class="hint">El apodo se consulta desde una función privada. Confirma que el perfil sea correcto antes de pagar.</p>
+    <div class="verify-result" id="verifyResult" aria-live="polite"></div>
 
     <h2 class="section-title">3. Método de pago</h2>
     <div class="methods">
@@ -94,6 +99,7 @@ const payments = {
   "Binance Pay": ["evertupapa2015@gmail.com", "Cuenta Binance"]
 };
 let selected = packages[0], method = "Nequi";
+let verifiedPlayer = null;
 const money = n => "$" + n.toLocaleString("es-CO") + " COP";
 const catalog = document.getElementById("catalog");
 function renderCatalog(){
@@ -119,36 +125,88 @@ function renderPayment(){
     catch(e) { document.getElementById("copy").textContent="Copia manualmente"; }
   };
 }
-document.getElementById("lookup").onclick = async () => {
-  const uid = document.getElementById("uid").value.trim();
-  const status = document.getElementById("playerStatus");
-  const card = document.getElementById("playerCard");
-  card.hidden = true;
-  if(!/^\d{5,15}$/.test(uid)){ status.textContent = "UID inválido: usa entre 5 y 15 números."; return; }
-  status.textContent = "Consultando jugador…";
-  try {
-    const response = await fetch(`/.netlify/functions/player?uid=${encodeURIComponent(uid)}`);
-    const data = await response.json();
-    if(!response.ok) throw new Error(data.error || "No se pudo consultar.");
-    card.hidden = false;
-    card.textContent = `Jugador: ${data.nickname} · Nivel: ${data.level ?? "No disponible"} · Región: ${data.region}`;
-    status.textContent = "Comprueba que este sea tu perfil.";
-  } catch(err) {
-    status.textContent = err.message;
-  }
-};
 document.querySelectorAll(".method").forEach(b => b.onclick = () => {
   method=b.dataset.method;
   document.querySelectorAll(".method").forEach(x=>x.classList.toggle("active",x===b));
   renderPayment();
 });
-document.getElementById("create").onclick = () => {
-  const uid = document.getElementById("uid").value.trim();
-  const region = document.getElementById("region").value;
+const uidInput = document.getElementById("uid");
+const regionInput = document.getElementById("region");
+const verifyButton = document.getElementById("verify");
+const verifyResult = document.getElementById("verifyResult");
+const createButton = document.getElementById("create");
+
+function resetVerification(){
+  verifiedPlayer = null;
+  verifyResult.className = "verify-result";
+  verifyResult.textContent = "";
+  createButton.disabled = true;
+}
+uidInput.addEventListener("input", resetVerification);
+regionInput.addEventListener("change", resetVerification);
+resetVerification();
+
+function findNickname(data){
+  const keys = ["nickname","nickName","name","playerName","player_name","username"];
+  const queue = [data];
+  const seen = new Set();
+  while(queue.length){
+    const item = queue.shift();
+    if(!item || typeof item !== "object" || seen.has(item)) continue;
+    seen.add(item);
+    for(const key of keys){
+      if(typeof item[key] === "string" && item[key].trim()) return item[key].trim();
+    }
+    for(const value of Object.values(item)) if(value && typeof value === "object") queue.push(value);
+  }
+  return null;
+}
+
+verifyButton.onclick = async () => {
+  const uid = uidInput.value.trim();
+  const region = regionInput.value;
+  resetVerification();
+  if(!/^[0-9]{5,20}$/.test(uid)){
+    verifyResult.className = "verify-result show error";
+    verifyResult.textContent = "Escribe un UID numérico válido.";
+    return;
+  }
+  verifyButton.disabled = true;
+  verifyButton.textContent = "Consultando...";
+  verifyResult.className = "verify-result show";
+  verifyResult.textContent = "Buscando la cuenta...";
+  try{
+    const params = new URLSearchParams({uid, region});
+    const response = await fetch(`/.netlify/functions/player?${params.toString()}`, {headers:{"Accept":"application/json"}});
+    const data = await response.json();
+    if(!response.ok) throw new Error(data.message || data.error || "No se pudo consultar el UID.");
+    const nickname = findNickname(data);
+    if(!nickname) throw new Error(data.message || data.error || "La API respondió, pero no encontramos el nickname. Revisa la región o intenta más tarde.");
+    verifiedPlayer = {uid, region, nickname};
+    verifyResult.className = "verify-result show ok";
+    verifyResult.innerHTML = `<div>✓ Cuenta encontrada</div><div class="nickname"></div><div class="hint">Confirma que este sea tu personaje antes de continuar.</div>`;
+    verifyResult.querySelector(".nickname").textContent = nickname;
+    createButton.disabled = false;
+  }catch(error){
+    verifyResult.className = "verify-result show error";
+    verifyResult.textContent = error.message || "No se pudo verificar la cuenta. Inténtalo de nuevo.";
+  }finally{
+    verifyButton.disabled = false;
+    verifyButton.textContent = "Consultar cuenta";
+  }
+};
+
+createButton.onclick = () => {
+  const uid = uidInput.value.trim();
+  const region = regionInput.value;
   const result = document.getElementById("result");
-  if(!/^[0-9]{5,20}$/.test(uid)){ alert("Escribe un UID numérico válido."); return; }
+  if(!verifiedPlayer || verifiedPlayer.uid !== uid || verifiedPlayer.region !== region){
+    alert("Primero consulta y confirma el nickname de tu cuenta.");
+    resetVerification();
+    return;
+  }
   const [account, holder] = payments[method];
-  const text = `PEDIDO xLW STORE\nUID: ${uid}\nRegión: ${region}\nPaquete: ${selected.diamonds} diamantes\nTotal: ${money(selected.price)}\nPago elegido: ${method}\nCuenta de pago: ${account} (${holder})\nEstado: PENDIENTE DE VERIFICACIÓN MANUAL`;
+  const text = `PEDIDO xLW STORE\nUID: ${uid}\nNickname: ${verifiedPlayer.nickname}\nRegión: ${region}\nPaquete: ${selected.diamonds} diamantes\nTotal: ${money(selected.price)}\nPago elegido: ${method}\nCuenta de pago: ${account} (${holder})\nEstado: PENDIENTE DE VERIFICACIÓN MANUAL`;
   result.hidden=false;
   result.textContent=text;
   const copy=document.createElement("button");
@@ -159,4 +217,4 @@ document.getElementById("create").onclick = () => {
 renderCatalog(); updateSummary(); renderPayment();
 </script>
 </body>
-  </html>
+</html>
