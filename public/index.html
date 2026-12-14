@@ -62,8 +62,11 @@
       <div><label for="region">Región</label><select id="region"><option value="LATAM Norte">LATAM Norte</option><option value="Otra / No sé">Otra / No sé</option></select></div>
     </div>
     <div class="verify-row">
-      <span class="hint" style="align-self:center">Consulta el apodo para confirmar que el UID sea correcto.</span>
-      <button class="verify-btn" id="verify" type="button">Consultar cuenta</button>
+      <span class="hint" style="align-self:center">Abre el verificador público, consulta tu UID y copia aquí tu apodo.</span>
+      <button class="verify-btn" id="verify" type="button">Abrir verificador</button>
+    </div>
+    <div class="fields" style="margin-top:12px">
+      <div style="grid-column:1/-1"><label for="nickname">Apodo que aparece en el verificador</label><input id="nickname" autocomplete="off" placeholder="Escribe tu apodo exacto"></div>
     </div>
     <div class="verify-result" id="verifyResult" aria-live="polite"></div>
 
@@ -132,6 +135,7 @@ document.querySelectorAll(".method").forEach(b => b.onclick = () => {
 });
 const uidInput = document.getElementById("uid");
 const regionInput = document.getElementById("region");
+const nicknameInput = document.getElementById("nickname");
 const verifyButton = document.getElementById("verify");
 const verifyResult = document.getElementById("verifyResult");
 const createButton = document.getElementById("create");
@@ -144,67 +148,31 @@ function resetVerification(){
 }
 uidInput.addEventListener("input", resetVerification);
 regionInput.addEventListener("change", resetVerification);
+nicknameInput.addEventListener("input", resetVerification);
 resetVerification();
 
-function findNickname(data){
-  const keys = ["nickname","nickName","name","playerName","player_name","username"];
-  const queue = [data];
-  const seen = new Set();
-  while(queue.length){
-    const item = queue.shift();
-    if(!item || typeof item !== "object" || seen.has(item)) continue;
-    seen.add(item);
-    for(const key of keys){
-      if(typeof item[key] === "string" && item[key].trim()) return item[key].trim();
-    }
-    for(const value of Object.values(item)) if(value && typeof value === "object") queue.push(value);
-  }
-  return null;
-}
-
-verifyButton.onclick = async () => {
+verifyButton.onclick = () => {
   const uid = uidInput.value.trim();
-  const region = regionInput.value;
-  resetVerification();
   if(!/^[0-9]{5,20}$/.test(uid)){
     verifyResult.className = "verify-result show error";
-    verifyResult.textContent = "Escribe un UID numérico válido.";
+    verifyResult.textContent = "Escribe primero un UID numérico válido.";
     return;
   }
-  verifyButton.disabled = true;
-  verifyButton.textContent = "Consultando...";
+  window.open("https://www.freefirecommunity.com/tools/ff-id-checker", "_blank", "noopener,noreferrer");
   verifyResult.className = "verify-result show";
-  verifyResult.textContent = "Buscando la cuenta...";
-  try{
-    const params = new URLSearchParams({uid, region});
-    const response = await fetch(`/.netlify/functions/player?${params.toString()}`, {headers:{"Accept":"application/json"}});
-    const data = await response.json();
-    if(!response.ok) throw new Error(data.message || data.error || "No se pudo consultar el UID.");
-    const nickname = findNickname(data);
-    if(!nickname) throw new Error(data.message || data.error || "La API respondió, pero no encontramos el nickname. Revisa la región o intenta más tarde.");
-    verifiedPlayer = {uid, region, nickname};
-    verifyResult.className = "verify-result show ok";
-    verifyResult.innerHTML = `<div>✓ Cuenta encontrada</div><div class="nickname"></div><div class="hint">Confirma que este sea tu personaje antes de continuar.</div>`;
-    verifyResult.querySelector(".nickname").textContent = nickname;
-    createButton.disabled = false;
-  }catch(error){
-    verifyResult.className = "verify-result show error";
-    verifyResult.textContent = error.message || "No se pudo verificar la cuenta. Inténtalo de nuevo.";
-  }finally{
-    verifyButton.disabled = false;
-    verifyButton.textContent = "Consultar cuenta";
-  }
+  verifyResult.textContent = "Se abrió el verificador en otra pestaña. Consulta el UID allí y pega aquí el apodo exacto.";
 };
 
 createButton.onclick = () => {
   const uid = uidInput.value.trim();
   const region = regionInput.value;
   const result = document.getElementById("result");
-  if(!verifiedPlayer || verifiedPlayer.uid !== uid || verifiedPlayer.region !== region){
-    alert("Primero consulta y confirma el nickname de tu cuenta.");
-    resetVerification();
+  const nickname = nicknameInput.value.trim();
+  if(!/^[0-9]{5,20}$/.test(uid) || !nickname){
+    alert("Escribe un UID válido y el apodo que viste en el verificador público.");
     return;
   }
+  verifiedPlayer = {uid, region, nickname};
   const [account, holder] = payments[method];
   const text = `PEDIDO xLW STORE\nUID: ${uid}\nNickname: ${verifiedPlayer.nickname}\nRegión: ${region}\nPaquete: ${selected.diamonds} diamantes\nTotal: ${money(selected.price)}\nPago elegido: ${method}\nCuenta de pago: ${account} (${holder})\nEstado: PENDIENTE DE VERIFICACIÓN MANUAL`;
   result.hidden=false;
